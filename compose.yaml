@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: life
+      POSTGRES_USER: life
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a private password in .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - life_volume:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U life -d life"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  life_volume:
