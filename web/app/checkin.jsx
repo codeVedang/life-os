@@ -91,7 +91,7 @@ export function Landscape({ children, open, locked = false }) {
     </div>
   );
 }
-export function Gate({ login, error, signing }) {
+export function Gate({ login, error, signing, preparing, reload }) {
   return (
     <Landscape locked>
       <div className="vBar">
@@ -110,7 +110,7 @@ export function Gate({ login, error, signing }) {
         <h1>
           Welcome <em>back.</em>
         </h1>
-        <button className="vButton" disabled={signing}>
+        <button className="vButton" disabled={signing || preparing}>
           <svg
             aria-hidden="true"
             viewBox="0 0 24 24"
@@ -120,7 +120,13 @@ export function Gate({ login, error, signing }) {
           >
             <path d="M22 12.2c0-.8-.1-1.5-.2-2.2H12v4h5.6c-.7 2.7-2.8 4.2-5.6 4.2A6.2 6.2 0 1 1 16.2 7.4l3-3A10.4 10.4 0 1 0 12 22.4c6.2 0 10-4.2 10-10.2Z" />
           </svg>
-          {signing ? "Signing in…" : "Continue with Google"}
+          {reload
+            ? "Reload LIFE OS"
+            : preparing
+              ? "Loading sign-in…"
+              : signing
+                ? "Signing in…"
+                : "Continue with Google"}
         </button>
         <small>
           Only your approved Google account can open this workspace.

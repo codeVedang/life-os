@@ -158,13 +158,20 @@ export default function Home() {
     }
   }
   const [signing, setSigning] = useState(false);
+  const [google, setGoogle] = useState(null);
+  const [setupError, setSetupError] = useState("");
   async function login() {
     if (signing) return;
+    if (!google) {
+      if (setupError) window.location.reload();
+      return;
+    }
     setSigning(true);
     report("");
+    let signedIn = false;
     try {
-      const google = await import("./firebase");
       const identity = await google.loginGoogle();
+      signedIn = true;
       if (!hosted) {
         try {
           await api("login", { idToken: await identity.getIdToken() });
@@ -174,7 +181,8 @@ export default function Home() {
       }
       await refresh();
     } catch (e) {
-      report(
+      const code = /^auth\/[a-z0-9-]{1,64}$/.test(e?.code) ? e.code : "";
+      const message =
         {
           "auth/configuration-not-found":
             "Enable Authentication and Google sign-in in the Firebase console.",
@@ -183,14 +191,26 @@ export default function Home() {
           "auth/unauthorized-domain":
             "Add this website to Authorized domains in Firebase Authentication.",
           "auth/popup-blocked": "Allow pop-ups for LIFE OS and try again.",
+          "auth/cancelled-popup-request":
+            "Close other sign-in windows and try again.",
+          "auth/web-storage-unsupported":
+            "Allow cookies and site storage for LIFE OS, then reload.",
+          "auth/operation-not-supported-in-this-environment":
+            "Open LIFE OS directly in Chrome or Safari.",
+          "auth/internal-error":
+            "Google sign-in couldn't start. Try a new browser window with extensions disabled.",
+          "auth/too-many-requests":
+            "Too many sign-in attempts. Wait a few minutes before retrying.",
           "auth/popup-closed-by-user": "Sign-in cancelled.",
           "auth/network-request-failed":
             "Check your internet connection and try again.",
-        }[e.code] ||
-          (typeof e.code === "number"
-            ? e.message
-            : "Google sign-in failed. Please try again."),
-      );
+        }[code] ||
+        (typeof e?.code === "number"
+          ? e.message
+          : signedIn
+            ? "Google signed in, but LIFE OS couldn't open your workspace. Check the server connection."
+            : "Google sign-in failed. Open LIFE OS directly in Chrome or Safari and reload.");
+      report(code ? message + " (" + code + ")" : message);
     } finally {
       setSigning(false);
     }
@@ -201,7 +221,16 @@ export default function Home() {
     anchor.current = now;
     document.body.classList.toggle("dark", localStorage.theme === "dark");
     configure(JSON.parse(localStorage.hours || "[8,22]"));
-    import("./firebase").catch(() => {});
+    // Keep the popup call directly in the user's click, even on a cold load.
+    import("./firebase").then(
+      (module) => setGoogle(module),
+      (e) =>
+        setSetupError(
+          e?.code === "auth/invalid-api-key"
+            ? "Check the Firebase API key in the website deployment."
+            : "Couldn’t load Google sign-in. Check your connection and reload LIFE OS.",
+        ),
+    );
     window.lifeLocal = (enabled) => {
       lastQueue = "";
       if (enabled) localStorage.setItem("phoneReminders", "yes");
@@ -250,7 +279,15 @@ export default function Home() {
   }, [d]);
   if (!d) return null;
   if (!auth || !data)
-    return <Gate login={login} error={error} signing={signing} />;
+    return (
+      <Gate
+        login={login}
+        error={setupError || error}
+        signing={signing}
+        preparing={!google && !setupError}
+        reload={!!setupError}
+      />
+    );
   const day = key(d),
     today = key(new Date()),
     events = data.events;

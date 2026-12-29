@@ -29,6 +29,14 @@ const fs = require("node:fs");
       await p.setViewportSize({ width, height: 844 });
       assert.equal(await p.evaluate(() => document.body.scrollWidth), width);
     }
+    // External scripts are blocked by the route above, including Google's auth helper.
+    const login = p.getByRole("button", { name: "Continue with Google" });
+    await login.click();
+    assert.match(
+      await p.locator("p[role=alert]").innerText({ timeout: 8000 }),
+      /auth\/internal-error/,
+    );
+    assert.equal(await login.isEnabled(), true);
     assert.deepEqual(errors, []);
     console.log("Hosted owner sign-in gate passed");
   } finally {
