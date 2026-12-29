@@ -31,7 +31,10 @@ from .core import (
 api = APIRouter()
 client = os.getenv("GOOGLE_CLIENT_ID")
 secret = os.getenv("GOOGLE_CLIENT_SECRET")
-redirect = os.getenv("GOOGLE_REDIRECT_URI", "http://localhost:8000/api/google/callback")
+redirect = os.getenv("GOOGLE_REDIRECT_URI") or (
+    (os.getenv("RENDER_EXTERNAL_URL") or "http://localhost:8000").rstrip("/")
+    + "/api/google/callback"
+)
 key = os.getenv("GOOGLE_TOKEN_KEY")
 ready = bool(client and secret and key)
 base = "https://www.googleapis.com/calendar/v3"

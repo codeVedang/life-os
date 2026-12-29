@@ -24,8 +24,25 @@ def firebase_app():
     try:
         return firebase_admin.get_app("life")
     except ValueError:
+        credential = None
+        encoded = os.getenv("FIREBASE_ADMIN_BASE64")
+        if encoded:
+            from firebase_admin import credentials
+
+            try:
+                account = json.loads(base64.b64decode(encoded, validate=True))
+                if (
+                    account["project_id"] != PROJECT
+                    or account["type"] != "service_account"
+                ):
+                    raise ValueError()
+                credential = credentials.Certificate(account)
+            except (KeyError, TypeError, ValueError):
+                raise RuntimeError(
+                    "Invalid LIFE OS Firebase Admin credential."
+                ) from None
         return firebase_admin.initialize_app(
-            options={"projectId": PROJECT}, name="life"
+            credential=credential, options={"projectId": PROJECT}, name="life"
         )
 
 
