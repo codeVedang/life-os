@@ -368,6 +368,12 @@
 .vGate small {
   font-size: 14px;
 }
+.vGate .vSameTab {
+  color: var(--rust);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  min-height: 44px;
+}
 .vGate .vButton,
 .textAnswer .vButton {
   min-height: 58px;

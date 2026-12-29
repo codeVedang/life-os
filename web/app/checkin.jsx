@@ -91,7 +91,14 @@ export function Landscape({ children, open, locked = false }) {
     </div>
   );
 }
-export function Gate({ login, error, signing, preparing, reload }) {
+export function Gate({
+  login,
+  error,
+  signing,
+  preparing,
+  reload,
+  allowRedirect,
+}) {
   return (
     <Landscape locked>
       <div className="vBar">
@@ -132,6 +139,16 @@ export function Gate({ login, error, signing, preparing, reload }) {
           Only your approved Google account can open this workspace.
         </small>
         {error && <p role="alert">{error}</p>}
+        {allowRedirect && (
+          <button
+            type="button"
+            className="vSameTab"
+            disabled={signing || preparing}
+            onClick={() => login(true)}
+          >
+            Sign in with Google in this tab
+          </button>
+        )}
       </form>
     </Landscape>
   );

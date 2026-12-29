@@ -22,6 +22,26 @@ import { cloudOn } from "./intent";
 import { Hub, Menu, Glyph } from "./hub";
 import { areas, inbox } from "./model";
 
+function loginCode(error) {
+  if (
+    typeof error?.code === "string" &&
+    /^auth\/[a-z0-9-]{1,64}$/.test(error.code)
+  )
+    return error.code;
+  if (
+    [
+      "TypeError",
+      "SecurityError",
+      "NotAllowedError",
+      "AbortError",
+      "NetworkError",
+      "InvalidStateError",
+    ].includes(error?.name)
+  )
+    return error.name;
+  return "browser-error";
+}
+
 let lastQueue = "";
 function localAlerts(list) {
   if (localStorage.phoneReminders && window.ReactNativeWebView) {
@@ -160,7 +180,8 @@ export default function Home() {
   const [signing, setSigning] = useState(false);
   const [google, setGoogle] = useState(null);
   const [setupError, setSetupError] = useState("");
-  async function login() {
+  const [offerRedirect, setOfferRedirect] = useState(false);
+  async function login(sameTab = false) {
     if (signing) return;
     if (!google) {
       if (setupError) window.location.reload();
@@ -170,7 +191,8 @@ export default function Home() {
     report("");
     let signedIn = false;
     try {
-      const identity = await google.loginGoogle();
+      const identity = await google.loginGoogle(sameTab);
+      if (sameTab) return;
       signedIn = true;
       if (!hosted) {
         try {
@@ -181,7 +203,8 @@ export default function Home() {
       }
       await refresh();
     } catch (e) {
-      const code = /^auth\/[a-z0-9-]{1,64}$/.test(e?.code) ? e.code : "";
+      setOfferRedirect(hosted && !signedIn);
+      const code = loginCode(e);
       const message =
         {
           "auth/configuration-not-found":
@@ -205,11 +228,15 @@ export default function Home() {
           "auth/network-request-failed":
             "Check your internet connection and try again.",
         }[code] ||
-        (typeof e?.code === "number"
+        (signedIn && typeof e?.code === "number"
           ? e.message
           : signedIn
             ? "Google signed in, but LIFE OS couldn't open your workspace. Check the server connection."
-            : "Google sign-in failed. Open LIFE OS directly in Chrome or Safari and reload.");
+            : sameTab
+              ? "Google couldn’t open in this tab. Try the main sign-in button."
+              : hosted
+                ? "The sign-in window failed. Try signing in here using the link below."
+                : "Couldn’t open Google. Check pop-up permissions and try again.");
       report(code ? message + " (" + code + ")" : message);
     } finally {
       setSigning(false);
@@ -223,7 +250,19 @@ export default function Home() {
     configure(JSON.parse(localStorage.hours || "[8,22]"));
     // Keep the popup call directly in the user's click, even on a cold load.
     import("./firebase").then(
-      (module) => setGoogle(module),
+      async (module) => {
+        try {
+          await module.finishRedirect();
+        } catch (error) {
+          report(
+            "Google didn’t finish signing in. Try the main sign-in button. (" +
+              loginCode(error) +
+              ")",
+          );
+        } finally {
+          setGoogle(module);
+        }
+      },
       (e) =>
         setSetupError(
           e?.code === "auth/invalid-api-key"
@@ -282,6 +321,7 @@ export default function Home() {
     return (
       <Gate
         login={login}
+        allowRedirect={offerRedirect && !setupError}
         error={setupError || error}
         signing={signing}
         preparing={!google && !setupError}

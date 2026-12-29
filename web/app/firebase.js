@@ -7,6 +7,8 @@ import {
   GoogleAuthProvider,
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   signOut,
 } from "firebase/auth";
 const app = initializeApp({
@@ -55,9 +57,29 @@ function bindUser(user) {
 if (process.env.NEXT_PUBLIC_LIFE_API && typeof window !== "undefined")
   onAuthStateChanged(auth, bindUser);
 
-export async function loginGoogle() {
+const pending = "life.googleRedirect";
+export async function finishRedirect() {
+  if (!process.env.NEXT_PUBLIC_LIFE_API || !sessionStorage.getItem(pending))
+    return;
+  sessionStorage.removeItem(pending);
+  const result = await getRedirectResult(auth);
+  if (!result?.user && !auth.currentUser)
+    throw Object.assign(new Error(), { code: "auth/redirect-incomplete" });
+}
+
+export async function loginGoogle(sameTab = false) {
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
+  if (sameTab && process.env.NEXT_PUBLIC_LIFE_API) {
+    sessionStorage.setItem(pending, "1");
+    try {
+      await signInWithRedirect(auth, provider);
+      return;
+    } catch (error) {
+      sessionStorage.removeItem(pending);
+      throw error;
+    }
+  }
   return (await signInWithPopup(auth, provider)).user;
 }
 export async function logoutGoogle() {

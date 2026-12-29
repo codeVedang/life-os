@@ -37,6 +37,17 @@ const fs = require("node:fs");
       /auth\/internal-error/,
     );
     assert.equal(await login.isEnabled(), true);
+    const fallback = p.getByRole("button", {
+      name: "Sign in with Google in this tab",
+    });
+    assert.equal(await fallback.isEnabled(), true);
+    await fallback.click();
+    await p.locator("p[role=alert]").waitFor();
+    assert.equal(await login.isEnabled(), true);
+    assert.equal(
+      await p.evaluate(() => sessionStorage.getItem("life.googleRedirect")),
+      null,
+    );
     assert.deepEqual(errors, []);
     console.log("Hosted owner sign-in gate passed");
   } finally {
