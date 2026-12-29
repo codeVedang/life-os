@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "LIFE OS",
+    "slug": "life-calendar",
+    "version": "1.0.0",
+    "scheme": "life-calendar",
+    "orientation": "portrait",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "local.lifeos.calendar",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Dictate calendar requests when you choose voice input.",
+        "NSSpeechRecognitionUsageDescription": "Turn your scheduling request into text."
+      }
+    },
+    "plugins": ["expo-secure-store", "expo-notifications"]
+  }
+}

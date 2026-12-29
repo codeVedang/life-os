@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="scene" viewBox="0 0 360 146" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="sunrise" x2="0" y2="1"><stop stop-color="#edb48c"/><stop offset=".7" stop-color="#ffe3bc"/></linearGradient>
+<g id="leaf"><path d="M0 0C-15-10-12-31 3-46C6-34 22-11 0 0Z"/><path d="M0 0Q-3-22 3-42M-1-12L-8-23M0-17L7-28M0-25L-5-33" fill="none" stroke="#f6dfae" stroke-width="1" opacity=".56"/></g>
+<g id="branch"><path d="M0 0Q-7-69 18-128" stroke="#634229" stroke-width="2" fill="none"/>
+<use href="#leaf" transform="translate(0 -14) rotate(-62) scale(-1.2 1.2)" fill="#214736"/><use href="#leaf" transform="translate(0 -24) rotate(63) scale(1 1)" fill="#426041"/><use href="#leaf" transform="translate(-1 -43) rotate(-47) scale(-1 1)" fill="#658050"/><use href="#leaf" transform="translate(1 -53) rotate(69) scale(1 1)" fill="#94a269"/><use href="#leaf" transform="translate(3 -71) rotate(-41) scale(-0.91 0.91)" fill="#214736"/><use href="#leaf" transform="translate(6 -84) rotate(59) scale(0.88 0.88)" fill="#426041"/><use href="#leaf" transform="translate(10 -99) rotate(-28) scale(-0.76 0.76)" fill="#658050"/><use href="#leaf" transform="translate(14 -110) rotate(61) scale(0.66 0.66)" fill="#94a269"/><use href="#leaf" transform="translate(17 -122) rotate(18) scale(-0.68 0.68)" fill="#214736"/></g>
+<g id="berries"><path d="M0 0L-6-39M-4-27L9-39M-2-14L-16-25" stroke="#573624" stroke-width="1.6" fill="none"/>
+<circle cx="-6" cy="-41" r="5.3" fill="#ac3021"/><circle cx="-7" cy="-43" r="1.3" fill="#f29062"/><circle cx="10" cy="-40" r="5.3" fill="#ac3021"/><circle cx="9" cy="-42" r="1.3" fill="#f29062"/><circle cx="-16" cy="-26" r="5.3" fill="#ac3021"/><circle cx="-17" cy="-28" r="1.3" fill="#f29062"/><circle cx="-4" cy="-25" r="5.3" fill="#ac3021"/><circle cx="-5" cy="-27" r="1.3" fill="#f29062"/></g>
+<g id="daisy"><ellipse transform="rotate(0)" cy="-7" rx="3.4" ry="7"/><ellipse transform="rotate(40)" cy="-7" rx="3.4" ry="7"/><ellipse transform="rotate(80)" cy="-7" rx="3.4" ry="7"/><ellipse transform="rotate(120)" cy="-7" rx="3.4" ry="7"/><ellipse transform="rotate(160)" cy="-7" rx="3.4" ry="7"/><ellipse transform="rotate(200)" cy="-7" rx="3.4" ry="7"/><ellipse transform="rotate(240)" cy="-7" rx="3.4" ry="7"/><ellipse transform="rotate(280)" cy="-7" rx="3.4" ry="7"/><ellipse transform="rotate(320)" cy="-7" rx="3.4" ry="7"/><circle r="4.7" fill="#864120"/><circle r="2.8" fill="#fab75d"/></g>
+</defs>
+<path fill="url(#sunrise)" d="M0 0H360V146H0Z"/>
+<circle cx="195" cy="60" r="39" fill="#ffdfaa" opacity=".45"/><circle cx="195" cy="60" r="29" fill="#fff1c9"/>
+<g fill="none" stroke="#6e402a" stroke-width="1.5" stroke-linecap="round"><path d="M112 32q6-1 10 5 3-6 9-6M132 21q4 0 7 4 2-4 7-4M148 40q4 0 6 3 2-4 6-4"/></g>
+<path d="M0 71Q71 26 147 70T300 46L360 50V146H0Z" fill="#cc7955"/>
+<path d="M0 107Q45 101 106 90T218 67T360 29V146H0Z" fill="#a45937"/>
+<path d="M0 60Q59 44 154 85T360 65V146H0Z" fill="#93a06a"/>
+<path d="M0 76Q77 57 166 100Q227 70 360 66V146H0Z" fill="#527453"/>
+<path d="M180 92Q221 95 190 103T184 116Q218 131 181 146H120Q205 131 167 119T181 101Q205 97 180 92" fill="#fbd3a0"/>
+<path fill="#244d39" d="M0 75Q110 108 154 146H0ZM360 85Q255 85 180 146H360Z"/>
+<use href="#branch" transform="translate(19 162) rotate(4) scale(1.16 1.16)" fill="#315139"/><use href="#branch" transform="translate(339 166) rotate(-4) scale(-1.21 1.21)" fill="#315139"/>
+<use href="#branch" transform="translate(44 169) rotate(35) scale(0.72 0.72)" fill="#315139"/><use href="#branch" transform="translate(317 169) rotate(-35) scale(-0.77 0.77)" fill="#315139"/>
+<use href="#berries" transform="translate(54 108) rotate(18) scale(1.2 1.2)" fill="#315139"/><use href="#berries" transform="translate(308 100) rotate(-23) scale(1.15 1.15)" fill="#315139"/>
+<use href="#berries" transform="translate(109 158) rotate(34) scale(0.91 0.91)" fill="#315139"/><use href="#berries" transform="translate(253 161) rotate(-34) scale(0.93 0.93)" fill="#315139"/>
+<use href="#daisy" transform="translate(40 121) rotate(-14) scale(1.25 1.25)" fill="#fff0cf"/><use href="#daisy" transform="translate(76 139) rotate(8) scale(0.9 0.9)" fill="#df5638"/><use href="#daisy" transform="translate(304 130) rotate(7) scale(1.35 1.35)" fill="#da4b30"/><use href="#daisy" transform="translate(265 115) rotate(12) scale(0.8 0.8)" fill="#fff0cf"/><use href="#daisy" transform="translate(345 105) rotate(14) scale(0.72 0.72)" fill="#fff0cf"/>
+</svg>
