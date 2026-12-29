@@ -29,6 +29,7 @@ from .core import (
 )
 
 api = APIRouter()
+WEB_ORIGIN = "https://life-os-jet-two.vercel.app"
 client = os.getenv("GOOGLE_CLIENT_ID")
 secret = os.getenv("GOOGLE_CLIENT_SECRET")
 redirect = os.getenv("GOOGLE_REDIRECT_URI") or (
@@ -151,7 +152,7 @@ def callback(state: str = "", code: str = ""):
         )
         audit(db, "Authorized Google. Awaiting calendar selection")
     return RedirectResponse(
-        ("https://lifeos-d0e7a.web.app" if os.getenv("LIFE_FIREBASE") == "1" else "")
+        (WEB_ORIGIN if os.getenv("LIFE_FIREBASE") == "1" else "")
         + "/?google=connected"
     )
 

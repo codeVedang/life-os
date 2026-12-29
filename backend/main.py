@@ -140,6 +140,7 @@ if firebase_mode:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[
+            google.WEB_ORIGIN,
             "https://lifeos-d0e7a.web.app",
             "https://lifeos-d0e7a.firebaseapp.com",
         ],
