@@ -78,7 +78,7 @@ def transcript(result):
 
 
 @router.post("/voice/transcribe")
-async def transcribe(request: Request):
+async def transcribe(request: Request, language: Literal["en", "hi", "auto"] = "auto"):
     auth = headers()
     if request.headers.get("x-voice-consent") != "yes":
         raise HTTPException(403, "Speech consent required")
@@ -108,6 +108,7 @@ async def transcribe(request: Request):
                     files={"file": ("answer." + ext, bytes(clip), mime)},
                     data={
                         "model": "whisper-large-v3",
+                        **({"language": language} if language != "auto" else {}),
                         "response_format": "verbose_json",
                         "temperature": "0",
                     },

@@ -154,7 +154,7 @@ module.exports = async function verifyVoice(p) {
     });
   });
   let audioSize = 0;
-  await p.route("**/api/voice/transcribe", (route) => {
+  await p.route("**/api/voice/transcribe?language=en", (route) => {
     audioSize = route.request().postDataBuffer()?.length;
     return route.fulfill({ json: { text: "Remember my morning walk" } });
   });
@@ -173,14 +173,29 @@ module.exports = async function verifyVoice(p) {
       const ac = new AudioContext(),
         dest = ac.createMediaStreamDestination(),
         source = ac.createOscillator();
-      source.connect(dest);
+      if (window.sendSound) source.connect(dest);
       source.start();
       window.testAudio = ac;
       return dest.stream;
     };
   });
   await btn("Tap to answer");
+  await p.waitForTimeout(900);
+  await btn("Stop and use answer");
+  await p.getByText(/microphone is too quiet/).waitFor();
+  assert.equal(audioSize, 0);
+  await p.evaluate(async () => {
+    await window.testAudio.close();
+    window.sendSound = true;
+  });
+  await btn("Tap to answer");
   await p.waitForTimeout(700);
+  assert.ok(
+    await p
+      .locator(".vWave i")
+      .last()
+      .evaluate((bar) => parseFloat(bar.style.height) > 6),
+  );
   await btn("Stop and use answer");
   await p.locator(".vRows").filter({ hasText: "Morning walk" }).waitFor();
   assert.ok(audioSize > 0);

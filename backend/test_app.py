@@ -438,6 +438,15 @@ def test_voice_needs_consent(client, monkeypatch):
         assert reply.json() == {"text": "Yes"}
         assert upload.call_args.kwargs["data"]["model"] == "whisper-large-v3"
         assert "prompt" not in upload.call_args.kwargs["data"]
+        assert "language" not in upload.call_args.kwargs["data"]
+        for language in ("en", "hi"):
+            reply = client.post(
+                "/api/voice/transcribe?language=" + language,
+                headers=headers,
+                content=b"test-clip",
+            )
+            assert reply.json() == {"text": "Yes"}
+            assert upload.call_args.kwargs["data"]["language"] == language
         assert upload.call_args.kwargs["data"]["response_format"] == "verbose_json"
         for bad in (
             {

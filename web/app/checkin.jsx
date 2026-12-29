@@ -690,7 +690,11 @@ export function VoiceHome({
   const hint = {
     start: evening
       ? "Tell me what you finished and what you missed."
-      : "Say it in English, Hindi or Hinglish.",
+      : localStorage.lifeLanguage === "hi-IN"
+        ? "Speak in Hindi. Change language in Settings."
+        : localStorage.lifeLanguage === "auto"
+          ? "Say it in English, Hindi or Hinglish."
+          : "Speak in English. Change language in Settings.",
     priority: "Say the name or choose an activity.",
     budget: "Say a duration. Any extras will stay in your task inbox.",
     review: "Say “yes” to save or tell me what to change.",

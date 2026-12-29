@@ -94,7 +94,7 @@ export default function Settings({
           Review and edit each transcript before sending
         </label>
         <label>
-          Browser speech language
+          Speech language
           <select
             value={language}
             onChange={(e) => {
@@ -102,14 +102,16 @@ export default function Settings({
               localStorage.lifeLanguage = e.target.value;
             }}
           >
-            <option value="en-IN">English / Hinglish</option>
+            <option value="en-IN">English (India)</option>
+            <option value="auto">Hinglish / Auto (Groq)</option>
             <option value="hi-IN">Hindi</option>
             <option value="en-US">English (US)</option>
           </select>
         </label>
         <small>
-          Browser dictation may use your browser’s speech provider. The
-          microphone starts only when you tap. Type instead at any time.
+          Auto uses English (India) for browser dictation. Browser dictation may
+          use your browser’s speech provider. The microphone starts only when
+          you tap. Type instead at any time.
         </small>
         {data.cloud ? (
           <>

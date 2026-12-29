@@ -19,6 +19,7 @@ export function Recorder({
     [seconds, tick] = useState(0),
     [partial, show] = useState("");
   const mic = useRef(null),
+    wave = useRef(null),
     last = useRef(onAnswer);
   last.current = onAnswer;
   const cloud = cloudOn(data);
@@ -30,10 +31,40 @@ export function Recorder({
     active?.(mode !== "idle");
   }, [mode]);
   function release(s) {
+    clearInterval(s.sampleTimer);
     clearInterval(s.timer);
     clearTimeout(s.finishTimer);
     s.stream?.getTracks().forEach((t) => t.stop());
     s.meter?.close().catch(() => {});
+    s.meter = null;
+  }
+  function monitor(s) {
+    try {
+      const ctx = (s.meter = new AudioContext());
+      const meter = ctx.createAnalyser();
+      meter.fftSize = 2048;
+      ctx.createMediaStreamSource(s.stream).connect(meter);
+      const samples = new Float32Array(meter.fftSize);
+      const levels = Array(46).fill(0);
+      s.sampleTimer = setInterval(() => {
+        if (ctx.state !== "running" || mic.current !== s) return;
+        meter.getFloatTimeDomainData(samples);
+        let power = 0;
+        for (const v of samples) power += v * v;
+        const rms = Math.sqrt(power / samples.length);
+        s.samples++;
+        s.peak = Math.max(s.peak, rms);
+        levels.shift();
+        levels.push(Math.min(1, Math.sqrt(rms * 8)));
+        if (wave.current) {
+          Array.from(wave.current.children).forEach((bar, i) => {
+            bar.style.height = 6 + levels[i] * 94 + "%";
+          });
+        }
+      }, 40);
+    } catch {
+      // MediaRecorder still works in browsers without a Web Audio meter.
+    }
   }
   function cancel(reset = true) {
     const s = mic.current;
@@ -100,7 +131,8 @@ export function Recorder({
     onError("");
     tick(0);
     show("");
-    const s = { text: "" };
+    const s = { text: "", samples: 0, peak: 0 };
+    const language = localStorage.lifeLanguage || "en-IN";
     mic.current = s;
     set("waiting");
     try {
@@ -127,6 +159,13 @@ export function Recorder({
         r.onstop = async () => {
           if (mic.current !== s) return;
           release(s);
+          if (s.samples >= 10 && s.peak < 0.001) {
+            fail(
+              s,
+              "Your microphone is too quiet. Check the selected mic or move closer and try again.",
+            );
+            return;
+          }
           set("working");
           try {
             const mime =
@@ -134,16 +173,21 @@ export function Recorder({
               chunks[0]?.type.split(";")[0] ||
               "audio/mp4";
             s.request = new AbortController();
-            const response = await requestApi("voice/transcribe", {
-              method: "POST",
-              signal: s.request.signal,
-              headers: {
-                "X-Life": "calendar",
-                "X-Voice-Consent": "yes",
-                "Content-Type": mime,
+            const hint =
+              language === "hi-IN" ? "hi" : language === "auto" ? "auto" : "en";
+            const response = await requestApi(
+              "voice/transcribe?language=" + hint,
+              {
+                method: "POST",
+                signal: s.request.signal,
+                headers: {
+                  "X-Life": "calendar",
+                  "X-Voice-Consent": "yes",
+                  "Content-Type": mime,
+                },
+                body: new Blob(chunks, { type: mime }),
               },
-              body: new Blob(chunks, { type: mime }),
-            });
+            );
             const info = await response.json();
             if (!response.ok) throw Error(info.detail);
             submit(s, info.text);
@@ -152,6 +196,7 @@ export function Recorder({
           }
         };
         r.start();
+        monitor(s);
         startClock(s);
       } else {
         const Speech =
@@ -165,7 +210,7 @@ export function Recorder({
           return;
         }
         const rec = (s.recognition = new Speech());
-        rec.lang = localStorage.lifeLanguage || "en-IN";
+        rec.lang = language === "auto" ? "en-IN" : language;
         rec.continuous = true;
         rec.interimResults = true;
         rec.onstart = () => {
@@ -248,15 +293,17 @@ export function Recorder({
             onClick={stop}
           >
             <span className="vStop" />
-            <span className="vWave" aria-hidden>
+            <span className="vWave" ref={wave} aria-hidden>
               {Array.from({ length: 46 }, (_, n) => (
                 <i
                   key={n}
                   style={{
-                    height:
-                      12 +
-                      Math.abs(Math.sin(n * 0.38) * Math.cos(n * 0.52)) * 84 +
-                      "%",
+                    animation: cloud ? "none" : undefined,
+                    height: cloud
+                      ? "6%"
+                      : 12 +
+                        Math.abs(Math.sin(n * 0.38) * Math.cos(n * 0.52)) * 84 +
+                        "%",
                     animationDelay: -(n % 13) * 0.13 + "s",
                   }}
                 />
