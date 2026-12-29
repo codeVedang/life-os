@@ -14,7 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm.exc import StaleDataError
 
 from . import google, life, voice, firebase_store
-from .core import firebase_mode, firestore_enabled
+from .core import firebase_mode, firestore_enabled, workspace
 from .core import (
     UTC,
     Base,
@@ -109,10 +109,17 @@ def notify():
                     db.commit()
 
 
-async def worker(fn, seconds):
+def workspaces():
+    if firebase_mode:
+        return (firebase_store.store, *firebase_store.members.values())
+    return (firebase_store.store,)
+
+
+async def worker(fn, seconds, active):
+    workspace.set(active)
     while True:
         try:
-            if firestore_enabled and firebase_store.store.failed:
+            if firestore_enabled and active.failed:
                 return
             await asyncio.to_thread(fn)
         except Exception as err:
@@ -126,8 +133,9 @@ async def lifespan(app):
     if firestore_enabled:
         await asyncio.to_thread(firebase_store.start)
     jobs = [
-        asyncio.create_task(worker(google.sync, 180)),
-        asyncio.create_task(worker(notify, 25)),
+        asyncio.create_task(worker(fn, seconds, active))
+        for active in workspaces()
+        for fn, seconds in [(google.sync, 180), (notify, 25)]
     ]
     yield
     for job in jobs:
@@ -149,22 +157,30 @@ if firebase_mode:
     )
 
 
-def authenticated(request: Request):
-    if firestore_enabled and (
-        firebase_store.store is None or firebase_store.store.failed
-    ):
-        raise HTTPException(503, "Firestore needs to reconnect.")
+def identify(request: Request):
     if firebase_mode:
         bearer = request.headers.get("authorization", "")
         if not bearer.startswith("Bearer "):
             raise HTTPException(401, "Sign in with Google.")
-        firebase_store.verify_owner(bearer[7:])
-        return
+        return firebase_store.verify_owner(bearer[7:])
+    if firestore_enabled and (
+        firebase_store.store is None or firebase_store.store.failed
+    ):
+        raise HTTPException(503, "Firestore needs to reconnect.")
     token = request.cookies.get("life", "")
     if sessions.get(token, 0) < time.time():
         raise HTTPException(401, "Unlock your calendar")
     if request.method != "GET" and request.headers.get("x-life") != "calendar":
         raise HTTPException(403, "Only the calendar can change events")
+
+
+async def authenticated(request: Request):
+    active = await asyncio.to_thread(identify, request)
+    token = workspace.set(active)
+    try:
+        yield
+    finally:
+        workspace.reset(token)
 
 
 @app.middleware("http")
@@ -220,7 +236,25 @@ def login(body: dict, response: Response, request: Request):
     return {"ok": True}
 
 
-app.get("/api/google/callback")(google.callback)
+@app.get("/api/google/callback")
+def calendar_callback(state: str = "", code: str = ""):
+    if not firebase_mode:
+        return google.callback(state, code)
+    # The OAuth redirect carries no Firebase token. Match only the stored nonce.
+    for active in workspaces():
+        if active.failed:
+            continue
+        token = workspace.set(active)
+        try:
+            with Session() as db:
+                expected = get(db, "oauth", {}).get("state", "")
+            if state and state.isascii() and secrets.compare_digest(state, expected):
+                return google.callback(state, code)
+        finally:
+            workspace.reset(token)
+    raise HTTPException(400, "Connection cancelled or expired.")
+
+
 api = APIRouter(prefix="/api", dependencies=[Depends(authenticated)])
 api.include_router(google.api)
 api.include_router(life.router)

@@ -5,6 +5,7 @@ import {
   inMemoryPersistence,
   browserPopupRedirectResolver,
   GoogleAuthProvider,
+  onAuthStateChanged,
   signInWithPopup,
   signOut,
 } from "firebase/auth";
@@ -22,17 +23,50 @@ const auth = process.env.NEXT_PUBLIC_LIFE_API
       persistence: inMemoryPersistence,
       popupRedirectResolver: browserPopupRedirectResolver,
     });
+// A tab displaying one workspace must never submit a draft as another user.
+let tabUser;
+function bindUser(user) {
+  const uid = user?.uid;
+  if (tabUser && tabUser !== uid) {
+    sessionStorage.removeItem("life.focus");
+    location.reload();
+    return false;
+  }
+  if (uid) {
+    if (sessionStorage.workspaceUid !== uid) {
+      sessionStorage.removeItem("life.focus");
+      sessionStorage.workspaceUid = uid;
+    }
+    if (localStorage.workspaceUid && localStorage.workspaceUid !== uid) {
+      for (const key of [
+        "lifeCloud",
+        "push",
+        "foreground",
+        "phoneReminders",
+        "hours",
+      ])
+        localStorage.removeItem(key);
+    }
+    localStorage.workspaceUid = uid;
+    tabUser = uid;
+  }
+  return true;
+}
+if (process.env.NEXT_PUBLIC_LIFE_API && typeof window !== "undefined")
+  onAuthStateChanged(auth, bindUser);
+
 export async function loginGoogle() {
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
   return (await signInWithPopup(auth, provider)).user;
 }
 export async function logoutGoogle() {
+  tabUser = undefined;
   await signOut(auth);
 }
 export async function token() {
   await auth.authStateReady();
-  if (!auth.currentUser)
+  if (!bindUser(auth.currentUser) || !auth.currentUser)
     throw Object.assign(Error("Sign in with your Google account."), {
       code: 401,
     });

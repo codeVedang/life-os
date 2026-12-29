@@ -2,6 +2,7 @@ import os
 import secrets
 import threading
 import tempfile
+from contextvars import ContextVar
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Literal
@@ -30,7 +31,20 @@ if firestore_enabled:
     engine = create_engine(f"sqlite:///{projection.name}/cache.db")
 else:
     engine = create_engine(os.getenv("DATABASE_URL") or f"sqlite:///{root}/life.db")
-Session = sessionmaker(engine, expire_on_commit=False)
+workspace = ContextVar("workspace", default=None)
+
+
+class WorkspaceSessions(sessionmaker):
+    def __call__(self, **kwargs):
+        if firebase_mode:
+            active = workspace.get()
+            if active is None or active.failed:
+                raise HTTPException(503, "Workspace unavailable.")
+            kwargs.update(bind=active.engine, info={"workspace": active})
+        return super().__call__(**kwargs)
+
+
+Session = WorkspaceSessions(engine, expire_on_commit=False)
 
 
 def uid():

@@ -8,14 +8,15 @@ import uuid
 import threading
 from collections import defaultdict
 from fastapi import HTTPException
-from sqlalchemy import event, select
-from .core import Record, Setting, Log, Session, engine
+from sqlalchemy import event, select, create_engine
+from .core import Base, Record, Setting, Log, Session, engine, firebase_mode
 from .life import Entry
 
 PROJECT = "lifeos-d0e7a"
 TABLES = {m.__tablename__: m.__table__ for m in (Entry, Record, Setting, Log)}
 SIZE = 700000
 store = None
+members = {}
 
 
 def firebase_app():
@@ -90,11 +91,17 @@ def verify_owner(token):
         raise HTTPException(503, "Could not verify sign-in.")
     if (
         not os.getenv("FIREBASE_OWNER_UID")
-        or user.get("uid") != os.getenv("FIREBASE_OWNER_UID")
+        or not user.get("uid")
         or user.get("email_verified") is not True
         or user.get("firebase", {}).get("sign_in_provider") != "google.com"
     ):
-        raise HTTPException(403, "Owner access only.")
+        raise HTTPException(403, "Verified Google sign-in required.")
+    if user["uid"] == os.getenv("FIREBASE_OWNER_UID"):
+        return store
+    email = user.get("email")
+    if isinstance(email, str) and email and email.casefold() in members:
+        return members[email.casefold()]
+    raise HTTPException(403, "This account has no workspace.")
 
 
 def send_push(token, msg, tag):
@@ -130,11 +137,13 @@ def decode(parts):
 
 
 class Store:
-    def __init__(self, client, uid):
+    def __init__(self, client, uid, member=None):
         if not uid or "/" in uid:
             raise RuntimeError("Set FIREBASE_OWNER_UID before starting.")
         self.client = client
         self.meta = client.collection("lifeOwners").document(uid)
+        if member is not None:
+            self.meta = self.meta.collection("members").document(member)
         self.rows = self.meta.collection("rows")
         self.counts = {}
         self.guard = threading.Lock()
@@ -231,18 +240,25 @@ def publish(db):
             .first()
         )
     if rows:
-        store.write(rows)
+        db.info.get("workspace", store).write(rows)
         db.info["published"] = True
 
 
 def rollback(db):
     db.info.pop("fire_changes", None)
     if db.info.pop("published", False):
-        store.failed = True
+        db.info.get("workspace", store).failed = True
 
 
 def committed(db):
     db.info.pop("published", None)
+
+
+def restore(active, bind):
+    active.engine = bind
+    with bind.begin() as c:
+        for name, row in active.read():
+            c.execute(TABLES[name].insert().values(**row))
 
 
 def start():
@@ -254,9 +270,23 @@ def start():
     store = Store(
         firestore.client(app=firebase_app()), os.environ.get("FIREBASE_OWNER_UID")
     )
-    with engine.begin() as c:
-        for name, row in store.read():
-            c.execute(TABLES[name].insert().values(**row))
+    restore(store, engine)
+    members.clear()
+    if firebase_mode:
+        from .core import projection
+
+        for doc in store.meta.collection("members").stream():
+            data = doc.to_dict()
+            if data.get("enabled") is not True:
+                continue
+            email = data["email"].casefold()
+            if not email or email in members:
+                raise RuntimeError("Invalid workspace membership")
+            active = Store(store.client, store.meta.id, doc.id)
+            bind = create_engine(f"sqlite:///{projection.name}/{uuid.uuid4().hex}.db")
+            Base.metadata.create_all(bind)
+            restore(active, bind)
+            members[email] = active
     for action, fn in [
         ("after_flush", collect),
         ("before_commit", publish),
