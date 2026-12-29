@@ -1,0 +1,580 @@
+.slApp {
+  --cream: #faf6ed;
+  --card: #fffdf8;
+  --ink: #36291f;
+  --soft: #796554;
+  --line: #e8decd;
+  --leaf: #254c34;
+  --mist: #e7efdf;
+  --rust: #a23c24;
+  --wash: #f4ebdd;
+  min-height: 100dvh;
+  background: var(--cream);
+  color: var(--ink);
+  font:
+    16px/1.5 "Segoe UI",
+    system-ui,
+    sans-serif;
+}
+.dark .slApp {
+  --cream: #211d19;
+  --card: #2e2922;
+  --ink: #fff6e6;
+  --soft: #cdbba5;
+  --line: #504539;
+  --leaf: #c1deb1;
+  --mist: #374b37;
+  --rust: #ffaa89;
+  --wash: #42352d;
+}
+.slApp button {
+  border: none;
+  padding: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.slApp button:hover {
+  color: var(--rust);
+}
+.slApp button:disabled {
+  cursor: default;
+}
+.slApp :focus-visible {
+  outline: 3px solid #ce8844;
+  outline-offset: 2px;
+}
+.slWrap {
+  width: min(1120px, 92%);
+  margin: auto;
+}
+.slTop {
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+}
+.slTop .slWrap,
+.slActions,
+.slNav,
+.slApp .slLogo,
+.slNav button,
+.slHead,
+.slLine,
+.slSummary,
+.slEvent,
+.slMeter > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.slTop .slWrap,
+.slHead,
+.slMeter > div {
+  justify-content: space-between;
+}
+.slTop .slWrap {
+  height: 84px;
+}
+.slApp .slLogo {
+  font-weight: 750;
+  letter-spacing: 0.2em;
+  color: var(--leaf);
+  font-size: 19px;
+  gap: 8px;
+}
+.slNav {
+  gap: 4px;
+}
+.slNav button,
+.slActions button,
+.slFilters button {
+  padding: 11px 18px;
+  border-radius: 30px;
+  gap: 8px;
+  font-size: 15px;
+  color: var(--soft);
+}
+.slNav button[aria-current],
+.slFilters button[aria-pressed="true"],
+.slWeek button[aria-pressed="true"] {
+  background: #234b32;
+  color: white;
+}
+.slActions {
+  gap: 4px;
+}
+.slActions button {
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--ink);
+}
+.slBody,
+.slStack {
+  display: grid;
+  gap: 22px;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+.slBody {
+  padding: 34px 0 70px;
+}
+.slHero {
+  border-radius: 24px;
+  background:
+    linear-gradient(95deg, #f7e4ce 4%, #f7e4ce 30%, transparent 67%),
+    url("/valley-wide.png") right 52% / 78% auto no-repeat;
+  color: #3a271b;
+  padding: 36px 4.6%;
+}
+.slKicker {
+  font-size: 13px;
+  letter-spacing: 0.13em;
+  font-weight: 650;
+  text-transform: uppercase;
+  color: #8f3720;
+}
+.slApp h1,
+.slApp h2 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.048em;
+  color: inherit;
+}
+.slApp h1 {
+  font-size: clamp(44px, 5vw, 68px);
+}
+.slHero h1 {
+  margin: 6px 0 20px;
+}
+.slApp h2 {
+  font-size: clamp(24px, 2vw, 31px);
+  letter-spacing: -0.035em;
+}
+.slMeter {
+  width: min(360px, 42%);
+  font-size: 15px;
+}
+.slBar {
+  margin-top: 9px;
+  background: #70452423;
+  height: 9px;
+  border-radius: 9px;
+  overflow: hidden;
+}
+.slBar i {
+  background: #2a5839;
+  height: 100%;
+  border-radius: 9px;
+  transition: width 0.3s;
+}
+.slSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+  gap: 22px;
+}
+.slBox {
+  padding: 26px 28px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  min-width: 0;
+  box-shadow: 0 4px 14px #3f270705;
+}
+.slApp .slAdd,
+.slApp .slLink {
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 24px;
+  padding: 10px 15px;
+  background: var(--mist);
+  color: var(--leaf);
+  white-space: nowrap;
+}
+.slApp .slLink {
+  background: none;
+  color: var(--rust);
+  padding: 10px 0 0;
+}
+.slApp .slAdd:hover {
+  background: #295638;
+  color: white;
+}
+.slApp p,
+.slApp small,
+.slApp details {
+  color: var(--soft);
+}
+.slApp p {
+  margin: 18px 0 4px;
+  font-size: 15px;
+}
+.slApp small {
+  font:
+    13px/1.5 "Segoe UI",
+    system-ui,
+    sans-serif;
+  display: block;
+}
+.slBox > .slHead {
+  margin-bottom: 10px;
+}
+.slLine,
+.slApp .slEvent {
+  min-height: 60px;
+  border-top: 1px solid var(--line);
+  padding: 8px 0;
+  gap: 8px;
+}
+.slApp .slEvent {
+  width: 100%;
+  text-align: left;
+  overflow-wrap: anywhere;
+  gap: 15px;
+}
+.slEvent small {
+  min-width: 50px;
+  color: var(--rust);
+}
+.slName,
+.slGrow {
+  flex: 1;
+  text-align: left;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.slApp .slName {
+  padding: 8px 0;
+  font-size: 16px;
+}
+.slApp .slCheck {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  width: 40px;
+  margin-left: -8px;
+  flex: none;
+}
+.slCheck span {
+  display: grid;
+  place-items: center;
+  border: 1.5px solid #aa9b89;
+  border-radius: 50%;
+  width: 23px;
+  height: 23px;
+  font-size: 15px;
+}
+.slCheck[aria-checked="true"] span,
+.slMatrix button[data-state="Completed"] {
+  background: #35633f;
+  color: white;
+  border-color: #35633f;
+}
+.slDone {
+  color: var(--soft);
+  text-decoration: line-through;
+}
+.slApp .slTag {
+  color: var(--rust);
+  background: var(--wash);
+  padding: 3px 9px;
+  border-radius: 15px;
+}
+.slApp .slSummary {
+  padding: 24px;
+  background: var(--mist);
+  color: var(--leaf);
+  font-weight: 600;
+}
+.slSummary strong,
+.slStats strong {
+  font: 36px Georgia;
+}
+.slWeek,
+.slMatrix,
+.slStats,
+.slFilters,
+.extraTools {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.slWeek button {
+  position: relative;
+  padding: 10px 0 16px;
+  font-size: 13px;
+}
+.slWeek button:hover,
+.slNav button:not([aria-current]):hover {
+  background: var(--wash);
+}
+.slWeek button b {
+  display: block;
+  font-size: 19px;
+}
+.slWeek i {
+  position: absolute;
+  bottom: 7px;
+  left: calc(50% - 2px);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.slHead > button[aria-label] {
+  width: 40px;
+  height: 40px;
+  background: var(--wash);
+  font-size: 22px;
+}
+.slMatrix {
+  grid-template-columns: minmax(0, 2.6fr) repeat(7, minmax(0, 1fr));
+  align-items: center;
+  text-align: center;
+  margin: 14px 0;
+  justify-items: center;
+}
+.slMatrix .slName {
+  width: 100%;
+}
+.slMatrix button[data-state] {
+  background: var(--wash);
+  width: min(100%, 44px);
+  aspect-ratio: 1;
+  border-radius: 10px;
+}
+.slMatrix button[data-state="Completed"] {
+  background: #35633f;
+  color: white;
+}
+.slMatrix button[data-state="Missed"] {
+  background: #f7e0d7;
+  color: #9f3420;
+}
+.slMatrix button:disabled:not([aria-pressed="true"]) {
+  opacity: 0.55;
+}
+.slStats,
+.slFilters {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.slFilters {
+  max-width: 490px;
+  gap: 2px;
+}
+.slFilters button {
+  padding: 10px 0;
+}
+.slStats strong {
+  display: block;
+  color: var(--leaf);
+  margin-top: 6px;
+}
+.slScroll {
+  overflow-x: auto;
+  padding: 8px 0 12px;
+}
+.slHeat {
+  display: grid;
+  width: max-content;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, var(--size));
+  grid-auto-columns: var(--size);
+  gap: 4px;
+  margin: 24px 0 0;
+}
+.slHeat div {
+  position: relative;
+}
+.slHeat span {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--soft);
+}
+.slHeat button,
+.slHead small i {
+  background: var(--wash);
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+}
+.slHeat button:disabled {
+  opacity: 0.28;
+}
+.slHeat.slCompact {
+  grid-auto-flow: row;
+  width: 100%;
+  max-width: 550px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: none;
+  grid-auto-rows: 40px;
+  text-align: center;
+}
+.slCompact span {
+  left: 0;
+  right: 0;
+}
+.slCompact button {
+  font-size: 13px;
+}
+.slCompact button[data-tone="3"],
+.slCompact button[data-tone="4"] {
+  color: white;
+}
+.slCompact button[data-tone="1"],
+.slCompact button[data-tone="2"] {
+  color: #193622;
+}
+.slHead small i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+}
+.slHeat [data-tone="1"],
+.slHead i:nth-child(1) {
+  background: #c7dfb5;
+}
+.slHeat [data-tone="2"],
+.slHead i:nth-child(2) {
+  background: #92ba7c;
+}
+.slHeat [data-tone="3"],
+.slHead i:nth-child(3) {
+  background: #578c55;
+}
+.slHeat [data-tone="4"],
+.slHead i:nth-child(4) {
+  background: #255638;
+}
+.slApp details {
+  margin-top: 14px;
+}
+.slApp summary,
+dialog summary {
+  cursor: pointer;
+}
+.extraTools {
+  grid-template-columns: 1fr 1fr;
+  margin: 12px 0;
+}
+@media (max-width: 850px) {
+  .slNav button {
+    padding: 10px;
+    font-size: 14px;
+  }
+  .slSplit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .slBox {
+    padding: 20px;
+  }
+  .slHero {
+    background-size:
+      100%,
+      auto 125%;
+  }
+  .slStats {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 740px) {
+  .slNav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    background: var(--card);
+    border-top: 1px solid var(--line);
+    padding: 8px 3% calc(8px + env(safe-area-inset-bottom));
+    gap: 2px;
+  }
+  .slNav button {
+    flex: 1;
+    flex-direction: column;
+    gap: 3px;
+    padding: 8px 0;
+    border-radius: 14px;
+    font-size: 12px;
+  }
+  .slTop .slWrap {
+    height: 65px;
+  }
+  .slBody {
+    padding: 18px 0 calc(110px + env(safe-area-inset-bottom));
+  }
+  .slBody,
+  .slSplit,
+  .slStack {
+    gap: 14px;
+  }
+  .slHero {
+    padding: 22px 18px;
+    background-size:
+      100%,
+      auto 100%;
+    background-image:
+      linear-gradient(90deg, #f7e4ce 0%, #f7e4ceee 32%, #f7e4ce00 95%),
+      url("/valley-wide.png");
+  }
+  .slKicker {
+    font-size: 10px;
+    letter-spacing: 0.07em;
+  }
+  .slMeter {
+    width: 59%;
+    font-size: 12px;
+  }
+  .slHero h1 {
+    margin: 5px 0 15px;
+  }
+  .slApp .slAdd {
+    font-size: 13px;
+    padding: 9px 12px;
+  }
+  .slBox,
+  .slApp .slSummary {
+    padding: 17px 15px;
+    border-radius: 17px;
+  }
+  .slHead {
+    gap: 4px;
+  }
+  .slApp .slName {
+    font-size: 15px;
+  }
+  .slWeek,
+  .slMatrix {
+    gap: 3px;
+  }
+  .slMatrix button[data-state] {
+    border-radius: 6px;
+    min-height: 31px;
+  }
+  .slMatrix .slName,
+  .slApp small {
+    font-size: 12px;
+  }
+  .slHead input {
+    width: 150px;
+  }
+  .slFilters button {
+    font-size: 13px;
+  }
+  .slStats {
+    font-size: 14px;
+  }
+  .slStats strong {
+    font-size: 30px;
+  }
+  .slHead small i {
+    width: 7px;
+    height: 9px;
+  }
+}

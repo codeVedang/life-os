@@ -9,6 +9,7 @@ export async function register(target, remove = false) {
   else localStorage.setItem("push", JSON.stringify(target));
 }
 export default function Settings({
+  go,
   data,
   refresh,
   close,
@@ -82,98 +83,134 @@ export default function Settings({
   return (
     <Modal title="Settings" close={close}>
       <fieldset disabled={busy}>
-        <h3>Voice and AI</h3>
-        <label className="row">
-          <input
-            type="checkbox"
-            defaultChecked={localStorage.reviewSpeech === "yes"}
-            onChange={(e) => {
-              localStorage.reviewSpeech = e.target.checked ? "yes" : "no";
-            }}
-          />
-          Review and edit each transcript before sending
-        </label>
-        <label>
-          Speech language
-          <select
-            value={language}
-            onChange={(e) => {
-              choose(e.target.value);
-              localStorage.lifeLanguage = e.target.value;
-            }}
-          >
-            <option value="en-IN">English (India)</option>
-            <option value="auto">Hinglish / Auto (Groq)</option>
-            <option value="hi-IN">Hindi</option>
-            <option value="en-US">English (US)</option>
-          </select>
-        </label>
-        <small>
-          Auto uses English (India) for browser dictation. Browser dictation may
-          use your browser’s speech provider. The microphone starts only when
-          you tap. Type instead at any time.
-        </small>
-        {data.cloud ? (
-          <>
-            <label className="row">
-              <input
-                type="checkbox"
-                checked={cloud}
-                onChange={(e) => {
-                  if (
-                    e.target.checked &&
-                    !confirm(
-                      "Allow Groq to process recordings, messages and relevant personal context for this device?",
-                    )
-                  )
-                    return;
-                  enable(e.target.checked);
-                  localStorage.lifeCloud = e.target.checked ? "yes" : "no";
-                }}
-              />
-              Use Groq cloud on this device (Whisper Large V3)
-            </label>
-            <small>
-              Check-ins send voice clips and text, including saved goals and
-              preferences. Assistant answers can use relevant notes, calendar
-              entries and chat history. Résumé review sends the entered résumé
-              and job description. Turn off to use built-in rules.
-            </small>
-          </>
-        ) : (
-          <small>
-            Cloud AI is disconnected. Built-in commands and browser dictation
-            are available. No local AI model is required.
-          </small>
-        )}
-        <div>Calendar time zone · {zone()}</div>
-        <label>Assistant scheduling hours (this device)</label>
-        <div className="row">
-          {["From", "To"].map((t, i) => (
-            <label key={t}>
-              {t}
-              <select
-                value={hours[i]}
-                onChange={(e) => {
-                  const h = [...hours];
-                  h[i] = +e.target.value;
-                  setHours(h);
-                  localStorage.setItem("hours", JSON.stringify(h));
+        <details>
+          <summary>More tools</summary>
+          <div className="extraTools">
+            {[
+              "Calendar",
+              "Notifications",
+              "Notes",
+              "Check-in",
+              "Assistant",
+              "Career",
+              "Learning",
+              "Family & pets",
+              "Planner",
+              "Habits",
+              "Reports",
+              "Dashboard",
+            ].map((name) => (
+              <button
+                key={name}
+                onClick={() => {
+                  close();
+                  go(name);
                 }}
               >
-                {Array.from({ length: 25 }, (_, n) => (
-                  <option
-                    key={n}
-                    disabled={i ? n <= hours[0] : n >= hours[1]}
-                    value={n}
-                  >
-                    {n}:00
-                  </option>
-                ))}
-              </select>
-            </label>
-          ))}
-        </div>
+                {{
+                  Planner: "Time blocks",
+                  Habits: "Habits & goals",
+                  Reports: "Weekly reports",
+                  "Check-in": "Voice check-in",
+                }[name] || name}
+              </button>
+            ))}
+          </div>
+        </details>
+        <details>
+          <summary>Voice and AI</summary>
+          <label className="row">
+            <input
+              type="checkbox"
+              defaultChecked={localStorage.reviewSpeech === "yes"}
+              onChange={(e) => {
+                localStorage.reviewSpeech = e.target.checked ? "yes" : "no";
+              }}
+            />
+            Review and edit each transcript before sending
+          </label>
+          <label>
+            Speech language
+            <select
+              value={language}
+              onChange={(e) => {
+                choose(e.target.value);
+                localStorage.lifeLanguage = e.target.value;
+              }}
+            >
+              <option value="en-IN">English (India)</option>
+              <option value="auto">Hinglish / Auto (Groq)</option>
+              <option value="hi-IN">Hindi</option>
+              <option value="en-US">English (US)</option>
+            </select>
+          </label>
+          <small>
+            Auto uses English (India) for browser dictation. Browser dictation
+            may use your browser’s speech provider. The microphone starts only
+            when you tap. Type instead at any time.
+          </small>
+          {data.cloud ? (
+            <>
+              <label className="row">
+                <input
+                  type="checkbox"
+                  checked={cloud}
+                  onChange={(e) => {
+                    if (
+                      e.target.checked &&
+                      !confirm(
+                        "Allow Groq to process recordings, messages and relevant personal context for this device?",
+                      )
+                    )
+                      return;
+                    enable(e.target.checked);
+                    localStorage.lifeCloud = e.target.checked ? "yes" : "no";
+                  }}
+                />
+                Use Groq cloud on this device (Whisper Large V3)
+              </label>
+              <small>
+                Check-ins send voice clips and text, including saved goals and
+                preferences. Assistant answers can use relevant notes, calendar
+                entries and chat history. Résumé review sends the entered résumé
+                and job description. Turn off to use built-in rules.
+              </small>
+            </>
+          ) : (
+            <small>
+              Cloud AI is disconnected. Built-in commands and browser dictation
+              are available. No local AI model is required.
+            </small>
+          )}
+          <div>Calendar time zone · {zone()}</div>
+          <label>Assistant scheduling hours (this device)</label>
+          <div className="row">
+            {["From", "To"].map((t, i) => (
+              <label key={t}>
+                {t}
+                <select
+                  value={hours[i]}
+                  onChange={(e) => {
+                    const h = [...hours];
+                    h[i] = +e.target.value;
+                    setHours(h);
+                    localStorage.setItem("hours", JSON.stringify(h));
+                  }}
+                >
+                  {Array.from({ length: 25 }, (_, n) => (
+                    <option
+                      key={n}
+                      disabled={i ? n <= hours[0] : n >= hours[1]}
+                      value={n}
+                    >
+                      {n}:00
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
+          </div>
+        </details>
         <h3>Notifications</h3>
         <small>
           Reminders include the event title. All-day reminders count back from

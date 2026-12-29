@@ -21,6 +21,7 @@ import { hosted } from "./tools";
 import { cloudOn } from "./intent";
 import { Hub, Menu, Glyph } from "./hub";
 import { areas, inbox } from "./model";
+import SimpleLife, { pages } from "./simple";
 
 function loginCode(error) {
   if (
@@ -295,8 +296,18 @@ export default function Home() {
       try {
         name = decodeURIComponent(location.hash.slice(1));
       } catch {}
-      setArea(areas.includes(name) ? name : "Home");
-      pick(new Date());
+      setArea(
+        areas.includes(name) ||
+          Object.hasOwn(pages, name) ||
+          name === "Check-in"
+          ? name
+          : "Home",
+      );
+      pick(
+        name === "Calendar" && anchor.current
+          ? new Date(anchor.current)
+          : new Date(),
+      );
       edit(null);
       find(false);
       if (!location.search.includes("google=connected") && location.hash)
@@ -514,7 +525,23 @@ export default function Home() {
   };
   return (
     <>
-      {area === "Home" ? (
+      {Object.hasOwn(pages, area) ? (
+        <SimpleLife
+          key={area}
+          {...{
+            area,
+            go,
+            data,
+            refresh,
+            day,
+            today,
+            pick,
+            open,
+            error,
+            handlers,
+          }}
+        />
+      ) : area === "Check-in" ? (
         <VoiceHome
           data={data}
           hours={hours}
@@ -838,7 +865,9 @@ export default function Home() {
           saved={(s) => {
             edit(null);
             pick(
-              area === "Calendar" || area === "Planner" ? date(s) : new Date(),
+              area === "Calendar" || area === "Planner" || area === "Plan"
+                ? date(s)
+                : new Date(),
             );
             ask("");
             tell(null);
@@ -847,6 +876,7 @@ export default function Home() {
       )}
       {dialog === "settings" && (
         <Settings
+          go={go}
           data={data}
           hours={hours}
           setHours={configure}

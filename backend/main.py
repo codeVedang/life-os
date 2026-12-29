@@ -316,6 +316,23 @@ def calendar(anchor: date, tz: str):
         ]
         return dict(
             items=life.workspace(db),
+            # The calendar viewport is limited. Keep all one-off task dates for reports.
+            taskHistory=[
+                dict(
+                    day=str(
+                        datetime.fromisoformat(r.data["start"])
+                        .replace(tzinfo=zone(r.data["tz"]))
+                        .astimezone(dest)
+                        .date()
+                    ),
+                    done=r.data["status"] == "Completed",
+                )
+                for r in db.scalars(select(Record).where(Record.deleted.is_(False)))
+                if r.data.get("kind") == "Task"
+                and r.data["status"] != "Cancelled"
+                and not r.data.get("repeat")
+                and not r.data.get("rule")
+            ],
             alerts=[
                 dict(
                     id=r.id,

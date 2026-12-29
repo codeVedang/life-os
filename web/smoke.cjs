@@ -70,6 +70,11 @@ const url = "http://127.0.0.1:18746";
       await p.waitForSelector(".grid");
     };
     await login();
+    if (process.env.SIMPLE_ONLY) {
+      await require("./simple-test.cjs")(p);
+      assert.deepEqual(problems, []);
+      return;
+    }
     if (process.env.VOICE_ONLY) {
       await require("./voice-test.cjs")(p);
       assert.deepEqual(problems, []);

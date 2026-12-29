@@ -12,7 +12,7 @@ module.exports = async function verifyVoice(p) {
     });
   await p.evaluate(() => {
     localStorage.theme = "light";
-    location.hash = "Home";
+    location.hash = "Check-in";
   });
   await p.reload();
   await p.waitForSelector(".vMain");
