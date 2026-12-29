@@ -39,7 +39,7 @@ def build(admin_path=None):
         LIFE_FIREBASE="1",
         LIFE_LOCAL_FIRESTORE="0",
         ENABLE_LOCAL_AI="0",
-        GROQ_CHAT_MODEL=source.get("GROQ_CHAT_MODEL") or "llama-3.3-70b-versatile",
+        GROQ_CHAT_MODEL=source.get("GROQ_CHAT_MODEL") or "openai/gpt-oss-20b",
         FIREBASE_ADMIN_BASE64=base64.b64encode(json.dumps(account).encode()).decode(),
     )
     for name in (

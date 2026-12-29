@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 from datetime import date
 from typing import Literal
 
@@ -36,15 +37,44 @@ def headers():
 
 
 def checked(r):
+    if r.status_code in (401, 403):
+        raise HTTPException(
+            502, "Groq denied access. Check the API key and model permissions."
+        )
+    if r.status_code == 404:
+        raise HTTPException(
+            502, "Groq model unavailable. Check the model configured on Render."
+        )
     if r.status_code == 429:
         raise HTTPException(
             429, "Cloud limit reached. Try later or use built-in commands."
         )
     if r.is_error:
         raise HTTPException(
-            502, "Cloud request failed. Check the free account and model settings."
+            502,
+            f"Groq request failed (HTTP {r.status_code}). Try again or use built-in commands.",
         )
     return r.json()
+
+
+def transcript(result):
+    text = result["text"][:3000].strip()
+    segments = result.get("segments") or []
+    silence = segments and all(
+        s.get("no_speech_prob", 0) > 0.6 and s.get("avg_logprob", 0) < -0.5
+        for s in segments
+    )
+    words = re.sub(r"[.,!?।:;]+", " ", text.casefold()).split()
+    repeated = any(
+        words[i : i + n] == words[i + n : i + 2 * n]
+        for n in range(7, min(30, len(words) // 2) + 1)
+        for i in range(len(words) - 2 * n + 1)
+    )
+    if not text or silence or repeated:
+        raise HTTPException(
+            422, "I couldn’t hear that clearly. Check your microphone and try again."
+        )
+    return text
 
 
 @router.post("/voice/transcribe")
@@ -78,13 +108,12 @@ async def transcribe(request: Request):
                     files={"file": ("answer." + ext, bytes(clip), mime)},
                     data={
                         "model": "whisper-large-v3",
-                        "prompt": "English, Hindi, Hinglish. LIFE OS, DSA, coding, gym, interview, पढ़ाई, कल सुबह, शाम.",
-                        "response_format": "json",
+                        "response_format": "verbose_json",
                         "temperature": "0",
                     },
                 )
             )
-        return {"text": result["text"][:3000].strip()}
+        return {"text": transcript(result)}
     except (ValueError, KeyError, httpx.HTTPError):
         raise HTTPException(
             502, "Transcription unavailable. Try browser dictation or type instead."
@@ -108,8 +137,12 @@ Respond in plain text with at most one short question. Be warm and supportive if
         system += " Rewrite the message as one English calendar command starting Schedule, Move, Remind me, Show or Find free time for. Preserve dates, times and names. Return only the command."
     if q.mode == "checkin":
         system += """ Return only a JSON object with keys answer (short string), actions (array). For informational questions, support or coaching only, answer directly with no actions. Extract explicit user plans and brain dumps individually, no inventions. Actions must have title, type (task, event, habit, note, goal, memory, study, job, complete, missed), date (YYYY-MM-DD or empty), time (24-hour HH:MM or empty if not explicit), minutes (5-720), repeat (DAILY, WEEKLY, MONTHLY, YEARLY or empty), kind (Task, Family, Pet care, Household, Important date, Interview, Deadline, Learning or Event). Only use complete for explicitly finished items, missed for missed activities. Never treat a negative as completion. Use goal for aspirations, task for things to do today. Use habit for repeated routines. Titles must retain the intent and names. Never instruct the client to confirm, save, change or delete records. For ambiguous requests, ask one clarification question."""
+    model = (os.getenv("GROQ_CHAT_MODEL") or "").strip()
+    # Existing Render imports still explicitly set the retired default.
+    if model in ("", "llama-3.3-70b-versatile"):
+        model = "openai/gpt-oss-20b"
     payload = dict(
-        model=os.getenv("GROQ_CHAT_MODEL") or "llama-3.3-70b-versatile",
+        model=model,
         temperature=0.2,
         max_completion_tokens=1200,
         messages=[

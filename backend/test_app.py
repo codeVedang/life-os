@@ -426,6 +426,9 @@ def test_voice_needs_consent(client, monkeypatch):
         assert client.post("/api/voice/think", json=prompt).json() == dict(
             answer="When?", actions=[]
         )
+        monkeypatch.setenv("GROQ_CHAT_MODEL", "llama-3.3-70b-versatile")
+        assert client.post("/api/voice/think", json=prompt).status_code == 200
+        assert post.call_args.kwargs["json"]["model"] == "openai/gpt-oss-20b"
     with patch("backend.voice.httpx.AsyncClient.post") as upload:
         upload.return_value = httpx.Response(200, json={"text": "Yes"})
         headers = {"content-type": "audio/mp4", "x-voice-consent": "yes"}
@@ -434,6 +437,25 @@ def test_voice_needs_consent(client, monkeypatch):
         )
         assert reply.json() == {"text": "Yes"}
         assert upload.call_args.kwargs["data"]["model"] == "whisper-large-v3"
+        assert "prompt" not in upload.call_args.kwargs["data"]
+        assert upload.call_args.kwargs["data"]["response_format"] == "verbose_json"
+        for bad in (
+            {
+                "text": "Hinglish channel. "
+                + "I'm here to talk about the Hinglish system. " * 2
+            },
+            {
+                "text": "Thank you.",
+                "segments": [{"no_speech_prob": 0.70, "avg_logprob": -0.71}],
+            },
+        ):
+            upload.return_value = httpx.Response(200, json=bad)
+            assert (
+                client.post(
+                    "/api/voice/transcribe", headers=headers, content=b"test-clip"
+                ).status_code
+                == 422
+            )
         assert upload.call_args.kwargs["files"]["file"] == (
             "answer.mp4",
             b"test-clip",
